@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Canada Australia Add verification</title>
+
+<style>
+  body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:#f3f5f8;
+    margin:0;
+    color:#111
+  }
+  header{
+    background:#002f6c;
+    color:#fff;
+    padding:14px;
+    text-align:center;
+    font-weight:700
+  }
+  header{
+  border-bottom:3px solid var(--red);
+  padding:14px 5%;
+}
+header img{height:36px
+  
+}
+  .container{
+    max-width:920px;
+    margin:20px auto;
+    padding:18px;
+    background:#fff;
+    border-radius:8px;
+    border:1px solid #e9eef6
+  }
+  input,textarea,select{
+    width:100%;
+    padding:10px;
+    margin-top:8px;
+    border:1px solid #ccd6e0;
+    border-radius:6px
+  }
+  button{
+    background:#002f6c;
+    color:#fff;
+    border:none;
+    padding:10px 14px;
+    border-radius:6px;
+    cursor:pointer
+  }
+  button.danger{
+    background:#b71c1c
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:12px
+  }
+  th,td{
+    border:1px solid #e6edf6;
+    padding:8px;
+    text-align:left
+  }
+  th{
+    background:#eaf1fb
+  }
+  .actions button{
+    margin-right:6px;
+    padding:6px 10px
+  }
+  .info{
+    color:green;
+    margin-top:8px
+  }
+</style>
+</head>
+
+<body>
+  <header>Canada Australia Control Add User</header>
+    <img src="https://uploads.onecompiler.io/445hxyxas/446w4r7ur/1000192772.jpg" width="100%" style="float:right">
+  <h2>Canada Australia User Add & update</h2>
+   </div>
+   <div class="container">
+  <h3>Add / Update Now..</h3>
+
+  <input id="id" placeholder="Visa Grant Number (AUE********)">
+  <input id="title" placeholder="application Name">
+
+  <input id="grantDate" placeholder="Grant Date (e.g. mm/mm/mmm)">
+  <input id="expiryDate" placeholder="Expiry Date (e.g. mm/mm/mmm)">
+  <input id="visaClass" placeholder="Visa Name">
+  
+  <textarea id="message" placeholder="Message"></textarea>
+  <input id="link" placeholder="PDF / Image link (https://...)">
+  
+  <select id="messageColor">
+    <option value="green">Green (Approved)</option>
+    <option value="red">Red (Rejected)</option>
+  </select>
+
+
+
+  <div style="margin-top:10px">
+    <button onclick="saveEntry()">Save ✔️</button>
+  </div>
+
+  <div id="info" class="info"></div>
+
+  <h4 style="margin-top:20px">All User Add List 🎯</h4>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nam</th>
+        <th>👁️</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  doc,
+  setDoc,
+  deleteDoc
+} from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBnpyZxD7Ju7JQdNYTOnasAeiihDKS0bpI",
+  authDomain: "australian-web-9a688.firebaseapp.com",
+  projectId: "australian-web-9a688",
+  storageBucket: "australian-web-9a688.firebasestorage.app",
+  messagingSenderId: "946515883281",
+  appId: "1:946515883281:web:0837fe8a0c75e0f7ed08b0"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.saveEntry = async function(){
+  const id = document.getElementById("id").value.trim();
+  if(!id){
+    alert("valid document Number required");
+    return;
+  }
+
+  await setDoc(doc(db,"entries",id),{
+    id,
+    title: document.getElementById("title").value.trim(),
+    message: document.getElementById("message").value.trim(),
+    link: document.getElementById("link").value.trim(),
+    messageColor: document.getElementById("messageColor").value,
+    grantDate: document.getElementById("grantDate").value.trim(),
+    expiryDate: document.getElementById("expiryDate").value.trim(),
+    visaClass: document.getElementById("visaClass").value.trim(),
+    views: 0,
+    updatedAt: new Date().toISOString()
+  });
+
+  document.getElementById("info").innerText = "Saved / Updated successfully";
+  loadEntries();
+}
+
+async function loadEntries(){
+  const snap = await getDocs(collection(db,"entries"));
+  const tbody = document.getElementById("tableBody");
+  tbody.innerHTML = "";
+
+  snap.forEach(s=>{
+    const v = s.data();
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${v.id || ""}</td>
+      <td>${v.title || ""}</td>
+      <td>${(v.message || "").substring(0,60)}</td>
+      <td><a href="${v.link}" target="_blank">Open</a></td>
+      <td>${v.views || 0}</td>
+      <td class="actions">
+        <button onclick="editEntry('${v.id}')">Edit</button>
+        <button class="danger" onclick="deleteEntry('${v.id}')">Delete</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+window.editEntry = function(id){
+  getDocs(collection(db,"entries")).then(snap=>{
+    snap.forEach(s=>{
+      const v = s.data();
+      if(v.id === id){
+        document.getElementById("id").value = v.id || "";
+        document.getElementById("title").value = v.title || "";
+        document.getElementById("message").value = v.message || "";
+        document.getElementById("link").value = v.link || "";
+        document.getElementById("messageColor").value = v.messageColor || "green";
+        document.getElementById("grantDate").value = v.grantDate || "";
+        document.getElementById("expiryDate").value = v.expiryDate || "";
+        document.getElementById("visaClass").value = v.visaClass || "";
+      }
+    });
+  });
+}
+
+window.deleteEntry = async function(id){
+  if(!confirm("Delete this entry?")) return;
+  await deleteDoc(doc(db,"entries",id));
+  document.getElementById("info").innerText = "Deleted successfully";
+  loadEntries();
+}
+
+loadEntries();
+</script>
+
+</body>
+</html>
